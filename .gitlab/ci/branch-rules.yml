@@ -1,4 +1,4 @@
-check:branch-rules:
+branch-rules:
   stage: test
   image: alpine:latest
   rules:
@@ -6,6 +6,6 @@ check:branch-rules:
       when: always
     - when: never
   script:
-    - echo "ERROR: Only 'develop' branch can be merged into 'main'"
-    - echo "Source branch: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"
+    - echo "ERROR - Only develop branch can be merged into main"
+    - echo "Source branch - $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"
     - exit 1
