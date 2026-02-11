@@ -1,6 +1,219 @@
 ---
 title: Requisitos
-description: Requisitos do projeto
+description: Requisitos Funcionais e Não Funcionais do projeto
 ---
 
-Placeholder.
+# 1. Requisitos Funcionais (RF)
+
+### RF01 - Importar base CSV
+
+**Descrição:** O sistema deve permitir importar o CSV fornecido (e bases semelhantes) e validar esquema/colunas.
+
+**Prioridade:** MUST
+
+**Critérios de aceitação / Teste:**
+
+* Ao fazer upload do CSV, sistema valida presença das colunas mínimas (`location_id`, `impression_hour`, `uniques`, `latitude`, `longitude`).
+* Se faltar coluna, exibe erro com mensagem clara (qual coluna faltou).
+* Após import bem-sucedida, mostra resumo (nº de registros, período mínimo-máximo de `impression_hour`, contagem de locations únicos).
+
+### RF02 - Visualizar mapa interativo com pontos
+
+**Descrição:** Exibir pontos georreferenciados (latitude/longitude) no mapa com agregação por zoom (cluster/hexbin/heatmap selecionável).
+
+**Prioridade:** MUST
+
+**CA / Teste:**
+
+* Ao abrir o mapa, pontos aparecem na área inicial; ao dar zoom, clusters se expandem.
+* Permite alternar entre visualização de pontos, heatmap e hexbin.
+* Cada hexbin/cluster informa soma de `uniques` e lista dos `location_id`s contidos.
+
+### RF03 - Filtros por período/hora
+
+**Descrição:** Filtrar dados por intervalo de tempo (datas + horário do dia) e aplicar imediatamente nas visualizações.
+
+**Prioridade:** MUST
+
+**CA / Teste:**
+
+* Usuário seleciona intervalo (ex.: 2025-01-01 06:00 → 2025-01-01 11:00) e mapa/relatórios atualizam em até X segundos (ver RNF).
+* Filtro de “hora do dia” (ex.: manhã, tarde) traduzido em faixas ou horário customizado.
+
+### RF04 - Filtro espacial (distância de um ponto)
+
+**Descrição:** Filtrar por raio (ex.: 1 km) a partir de um ponto (selecionado no mapa ou digitado lat/lon).
+
+**Prioridade:** SHOULD
+
+**CA / Teste:**
+
+* Ao escolher um ponto e raio de 1 km, as visualizações mostram apenas locais dentro do raio e o total de `uniques` correspondente.
+* Indicador visual do círculo no mapa.
+
+### RF05 - Agrupamento e agregações personalizadas
+
+**Descrição:** Permitir agrupar por zona (ex.: zona leste), por faixa etária, gênero, classe social e agregar `uniques` (soma, média, pico por hora).
+
+**Prioridade:** MUST
+
+**CA / Teste:**
+
+* Usuário escolhe “agrupar por: gênero” → gráfico/relatório mostram proporções (com totais).
+* Agrupamento por hexbin mostra quais `location_id`s compõem cada hex.
+
+### RF06 - Gráficos e painéis auxiliares
+
+**Descrição:** Oferecer gráficos (linha temporal, barras por categoria, heatmap horário) que se atualizam com filtros aplicados.
+
+**Prioridade:** MUST
+
+**CA / Teste:**
+
+* Selecionar filtro temporal muda o gráfico de linha temporal instantaneamente.
+* Gráficos têm tooltip com valores exatos.
+
+### RF07 - Exportação de relatório (PDF/CSV) **(com restrição de dados)**
+
+**Descrição:** Gerar exportação dos dados agregados/relatórios para CSV ou PDF, respeitando regra contratual de não-divulgação (apenas usuários autorizados podem exportar/visualizar dados brutos).
+
+**Prioridade:** SHOULD
+
+**CA / Teste:**
+
+* Usuário com permissão pode exportar relatório agregado; usuários sem permissão recebem aviso e não conseguem baixar dados sensíveis.
+* Export inclui metadados (período, filtros aplicados, versão do dataset).
+
+### RF08 - Gestão de usuários e papéis (RBAC)
+
+**Descrição:** Implementar autenticação básica e controle de acesso por papéis (ex.: admin, analista, viewer), vinculando autorização de export/visualização.
+
+**Prioridade:** MUST
+
+**CA / Teste:**
+
+* Admin cria/edita papéis; viewer não pode exportar dados; analista pode filtrar e gerar relatórios, etc.
+
+### RF09 - Histórico de execuções e logs de consulta (auditoria)
+
+**Descrição:** Registrar consultas (filtros aplicados, exportações) por usuário com carimbo temporal para auditoria.
+
+**Prioridade:** SHOULD
+
+**CA / Teste:**
+
+* Após exportação, registro de auditoria criado com usuário, filtros e arquivo gerado.
+
+### RF10 - Upload de nova base similar para reuso em outras cidades
+
+**Descrição:** Possibilitar carregamento de outra base compatível e aplicar mesmo dashboard/analises.
+
+**Prioridade:** SHOULD
+
+**CA / Teste:**
+
+* Ao fazer upload de CSV com mesmo esquema, aplicação cria novo dataset e permite alternar dataset corrente.
+
+### RF11 - Ajuda contextual / glossário (UX para não-tecnicos)
+
+**Descrição:** Textos explicativos e glossário para termos técnicos (p.ex. "uniques", "hexbin").
+
+**Prioridade:** MUST
+
+**CA / Teste:**
+
+* Ícones de ajuda abrem popovers com explicações curtas; termos técnicos linkam para mais detalhes.
+
+### RF12 - Indicadores e perguntas prontas (insights prontos)
+
+**Descrição:** Botão “Perguntas rápidas” com queries prontas (ex.: total zona leste à tarde).
+
+**Prioridade:** SHOULD
+
+**CA / Teste:**
+
+* Clicar em “Qual o total… zona leste no período da tarde?” aplica filtros e mostra resultado num cartão.
+
+---
+
+# 2. Requisitos Não-Funcionais (RNF)
+
+Agrupados por categoria, com métricas/limiares quando possível.
+
+
+### RNF-SEC-01: Proteção de dados (contratual)
+
+**Descrição / Métrica:** Dados sensíveis não podem ser exportados, publicados ou exibidos sem autorização; toda saída deve respeitar a cláusula contratual. Implementar pseudonimização/anonimização quando necessário.
+
+**Critério:** Exports brutos desativados por padrão; somente usuários com role `data_export` conseguem baixar; logs registram todas as exports. Referência contratual no TAPI. 
+
+
+
+### RNF-SEC-02: Autenticação e autorização
+
+**Descrição / Métrica:** Suporte a SSO (se possível) ou autenticação segura; sessões expirando após inatividade (ex.: 7 dias).
+
+**Critério:** Teste de penetração básico; senhas nunca armazenadas em texto; HTTPS obrigatório.
+
+
+
+### RNF-MAINT-01: Observabilidade / Logs / Métricas
+
+**Descrição:** Logs estruturados, telemetria sobre uso (uso de filtros, páginas mais acessadas), métricas de performance.
+
+**Critério:** Dashboards de observabilidade (ex.: Grafana) com alertas configurados.
+
+
+
+### RNF-DATA-01: Consistência e Validação dos Dados
+
+**Descrição:** Validar consistência (ex.: lat/lon dentro de São Paulo quando aplicável), sinalizar anomalias (valores nulos, outliers).
+
+**Critério:** Relatório de validação gerado no upload com warnings/erros.
+
+
+
+### RNF-ROB-01: Robustez Operacional
+
+**Descrição:**
+O sistema deve manter funcionamento estável mesmo em situações de alta carga, falhas parciais de componentes ou entradas de dados inconsistentes.
+
+**Critério:**
+
+* Falhas em módulos isolados não devem comprometer todo o sistema;
+* Erros devem ser tratados e registrados em log;
+
+
+
+### RNF-PROC-01: Processamento Assíncrono com Sistema de Filas
+
+**Descrição:**
+O sistema deve utilizar um mecanismo de filas para processamento assíncrono de tarefas intensivas, como importação, validação, agregação e pré-processamento de grandes volumes de dados.
+
+**Critério:**
+
+* Tarefas pesadas devem ser enfileiradas e executadas em segundo plano;
+* O usuário deve ser informado sobre o status do processamento (pendente, em execução, concluído, erro);
+* A fila deve permitir reprocessamento em caso de falha.
+
+
+### RNF-REL-01: Tolerância a Falhas no Processamento
+
+**Descrição:**
+O sistema deve ser tolerante a falhas durante o processamento em lote e em filas.
+
+**Critério:**
+
+* Em caso de falha, a tarefa deve ser marcada como erro e registrada;
+* Possibilidade de retomada manual;
+* Nenhum dado válido deve ser perdido durante falhas.
+
+
+# 3. Riscos conhecidos e mitigações
+
+* **Risco:** Violação da cláusula de não-divulgação (exports ou visualização indevida).
+  **Mitigação:** RBAC rígido, logs, export desativado por padrão, revisão legal antes de liberar qualquer export. 
+* **Risco:** Dados massivos deixam o mapa lento.
+  **Mitigação:** Pré-agrupamento por tiles/hexbin no backend, cache por zoom/periodo, lazy-loading de tiles.
+* **Risco:** Usuários não técnicos não conseguem extrair insights.
+  **Mitigação:** UX focada, cards de “perguntas rápidas”, glossário e exemplos práticos.
