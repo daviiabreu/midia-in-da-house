@@ -3,7 +3,7 @@ title: Requisitos
 description: Requisitos Funcionais e Não Funcionais do projeto
 ---
 
-# 1. Requisitos Funcionais (RF)
+## 1. Requisitos Funcionais (RF)
 
 ### RF01 - Importar base CSV
 
@@ -136,18 +136,15 @@ description: Requisitos Funcionais e Não Funcionais do projeto
 
 ---
 
-# 2. Requisitos Não-Funcionais (RNF)
+## 2. Requisitos Não-Funcionais (RNF)
 
 Agrupados por categoria, com métricas/limiares quando possível.
-
 
 ### RNF-SEC-01: Proteção de dados (contratual)
 
 **Descrição / Métrica:** Dados sensíveis não podem ser exportados, publicados ou exibidos sem autorização; toda saída deve respeitar a cláusula contratual. Implementar pseudonimização/anonimização quando necessário.
 
-**Critério:** Exports brutos desativados por padrão; somente usuários com role `data_export` conseguem baixar; logs registram todas as exports. Referência contratual no TAPI. 
-
-
+**Critério:** Exports brutos desativados por padrão; somente usuários com role `data_export` conseguem baixar; logs registram todas as exports. Referência contratual no TAPI.
 
 ### RNF-SEC-02: Autenticação e autorização
 
@@ -155,23 +152,17 @@ Agrupados por categoria, com métricas/limiares quando possível.
 
 **Critério:** Teste de penetração básico; senhas nunca armazenadas em texto; HTTPS obrigatório.
 
-
-
 ### RNF-MAINT-01: Observabilidade / Logs / Métricas
 
 **Descrição:** Logs estruturados, telemetria sobre uso (uso de filtros, páginas mais acessadas), métricas de performance.
 
 **Critério:** Dashboards de observabilidade (ex.: Grafana) com alertas configurados.
 
-
-
 ### RNF-DATA-01: Consistência e Validação dos Dados
 
 **Descrição:** Validar consistência (ex.: lat/lon dentro de São Paulo quando aplicável), sinalizar anomalias (valores nulos, outliers).
 
 **Critério:** Relatório de validação gerado no upload com warnings/erros.
-
-
 
 ### RNF-ROB-01: Robustez Operacional
 
@@ -182,8 +173,6 @@ O sistema deve manter funcionamento estável mesmo em situações de alta carga,
 
 * Falhas em módulos isolados não devem comprometer todo o sistema;
 * Erros devem ser tratados e registrados em log;
-
-
 
 ### RNF-PROC-01: Processamento Assíncrono com Sistema de Filas
 
@@ -196,7 +185,6 @@ O sistema deve utilizar um mecanismo de filas para processamento assíncrono de 
 * O usuário deve ser informado sobre o status do processamento (pendente, em execução, concluído, erro);
 * A fila deve permitir reprocessamento em caso de falha.
 
-
 ### RNF-REL-01: Tolerância a Falhas no Processamento
 
 **Descrição:**
@@ -208,11 +196,10 @@ O sistema deve ser tolerante a falhas durante o processamento em lote e em filas
 * Possibilidade de retomada manual;
 * Nenhum dado válido deve ser perdido durante falhas.
 
-
-# 3. Riscos conhecidos e mitigações
+## 3. Riscos conhecidos e mitigações
 
 * **Risco:** Violação da cláusula de não-divulgação (exports ou visualização indevida).
-  **Mitigação:** RBAC rígido, logs, export desativado por padrão, revisão legal antes de liberar qualquer export. 
+  **Mitigação:** RBAC rígido, logs, export desativado por padrão, revisão legal antes de liberar qualquer export.
 * **Risco:** Dados massivos deixam o mapa lento.
   **Mitigação:** Pré-agrupamento por tiles/hexbin no backend, cache por zoom/periodo, lazy-loading de tiles.
 * **Risco:** Usuários não técnicos não conseguem extrair insights.
