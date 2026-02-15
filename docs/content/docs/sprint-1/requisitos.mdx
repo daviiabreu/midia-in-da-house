@@ -3,6 +3,17 @@ title: Requisitos
 description: Requisitos Funcionais e Não Funcionais do projeto
 ---
 
+## Introdução
+Os requisitos funcionais e não funcionais são importantes para alinhar expectativas entre as partes envolvidas e orientar o desenvolvimento 
+do sistema de forma consistente. Os requisitos funcionais descrevem o que o sistema deve fazer, ou seja, as funcionalidades e interações 
+que atendem às necessidades dos usuários e do parceiro. Já os requisitos não funcionais estabelecem como o sistema deve operar, incluindo 
+aspectos como segurança, desempenho, robustez e qualidade dos dados.
+
+No contexto deste projeto, que visa transformar grandes volumes de dados de fluxo de pessoas em visualizações acessíveis e úteis para
+diferentes áreas da Eletromidia, essa delimitação é particularmente importante. Ela garante que o visualizador seja não apenas funcional,
+ com mapas, filtros e análises, mas também confiável, seguro e utilizável por públicos não técnicos. Assim, os requisitos definidos
+ nesta seção servem como base para decisões de arquitetura, design de interface e priorização de entregas ao longo das sprints.
+
 ## 1. Requisitos Funcionais (RF)
 
 ### RF01 - Importar base CSV
@@ -174,21 +185,10 @@ O sistema deve manter funcionamento estável mesmo em situações de alta carga,
 * Falhas em módulos isolados não devem comprometer todo o sistema;
 * Erros devem ser tratados e registrados em log;
 
-### RNF-PROC-01: Processamento Assíncrono com Sistema de Filas
-
-**Descrição:**
-O sistema deve utilizar um mecanismo de filas para processamento assíncrono de tarefas intensivas, como importação, validação, agregação e pré-processamento de grandes volumes de dados.
-
-**Critério:**
-
-* Tarefas pesadas devem ser enfileiradas e executadas em segundo plano;
-* O usuário deve ser informado sobre o status do processamento (pendente, em execução, concluído, erro);
-* A fila deve permitir reprocessamento em caso de falha.
-
 ### RNF-REL-01: Tolerância a Falhas no Processamento
 
 **Descrição:**
-O sistema deve ser tolerante a falhas durante o processamento em lote e em filas.
+O sistema deve ser tolerante a falhas durante o processamento de dados.
 
 **Critério:**
 
@@ -196,11 +196,7 @@ O sistema deve ser tolerante a falhas durante o processamento em lote e em filas
 * Possibilidade de retomada manual;
 * Nenhum dado válido deve ser perdido durante falhas.
 
-## 3. Riscos conhecidos e mitigações
+## Conclusão
+Os requisitos funcionais e não funcionais definidos neste documento estão diretamente conectados à arquitetura proposta: funcionalidades como visualização em mapa, filtros e agregações dependem dos fluxos de dados em tempo real e histórico descritos na arquitetura, enquanto requisitos como processamento assíncrono, robustez e controle de acesso orientam o uso de filas, serviços de backend e mecanismos de autenticação.
 
-* **Risco:** Violação da cláusula de não-divulgação (exports ou visualização indevida).
-  **Mitigação:** RBAC rígido, logs, export desativado por padrão, revisão legal antes de liberar qualquer export.
-* **Risco:** Dados massivos deixam o mapa lento.
-  **Mitigação:** Pré-agrupamento por tiles/hexbin no backend, cache por zoom/periodo, lazy-loading de tiles.
-* **Risco:** Usuários não técnicos não conseguem extrair insights.
-  **Mitigação:** UX focada, cards de “perguntas rápidas”, glossário e exemplos práticos.
+Além disso, os requisitos refletem as necessidades das personas do projeto, especialmente analistas e áreas de negócio da Eletromidia que precisam explorar dados de mobilidade sem conhecimento técnico, garantindo que a aplicação seja intuitiva. Cada requisito também se relaciona às user stories, traduzindo objetivos de usuário (por exemplo, “analisar fluxo em determinada região e horário”) em funcionalidades e restrições concretas do sistema. Dessa forma, requisitos, arquitetura, personas e user stories guiam o desenvolvimento e assegura que a solução entregue valor real ao parceiro.
