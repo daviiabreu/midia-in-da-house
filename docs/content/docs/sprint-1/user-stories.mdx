@@ -147,7 +147,25 @@ No contexto deste projeto, as user stories derivam diretamente das personas defi
 
 ---
 
-### US09 - Compartilhar análises agregadas
+### US09 - Importar novos dados de fluxo
+
+**Como** Carmen  
+**Quero** fazer upload de um arquivo CSV com dados de fluxo de pessoas  
+**Para** atualizar a base com novos períodos ou incluir dados de outras cidades  
+
+#### Critérios de aceitação
+
+- Sistema aceita arquivos CSV no formato esperado (com as colunas `location_id`, `impression_hour`, `uniques`, `latitude`, `longitude`)
+- Ao importar, o sistema valida o arquivo e exibe um resumo dos dados carregados
+- Se o arquivo estiver fora do padrão, exibe mensagem de erro indicando o problema
+- Dados importados ficam disponíveis no mapa e nos filtros após o processamento
+
+**Interface relacionada:** Botão de importação de dados  
+**Requisitos relacionados:** RF01, RF10
+
+---
+
+### US10 - Compartilhar análises agregadas
 
 **Como** Carmen  
 **Quero** exportar dados agregados da análise  
