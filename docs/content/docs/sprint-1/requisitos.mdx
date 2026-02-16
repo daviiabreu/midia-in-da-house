@@ -47,7 +47,7 @@ esquema e colunas obrigatórias antes de disponibilizar os dados para visualiza�
 
 **Dependência arquitetural:** pipeline de ingestão e validação de dados.
 
-**Critérios de aceitação / Teste:**
+**CA / Teste:**
 
 * Ao importar dados, sistema valida presença das colunas mínimas (`location_id`, `impression_hour`, `uniques`, `latitude`, `longitude`).
 * Se faltar coluna, exibe erro com mensagem clara (qual coluna faltou).
@@ -213,7 +213,11 @@ esquema e colunas obrigatórias antes de disponibilizar os dados para visualiza�
 
 ## 2. Requisitos Não-Funcionais (RNF)
 
-Os requisitos funcionais e não funcionais estão intrinsecamente alinhados para garantir que cada capacidade analítica do sistema seja entregue com qualidade operacional, segurança e confiabilidade. As funcionalidades centrais da Fase 1 (ingestão, validação, processamento e visualização geoespacial (RF01–RF05)) dependem diretamente dos RNFs de dados, robustez e tolerância a falhas (RNF-DATA-01, RNF-ROB-01, RNF-REL-01), assegurando que as análises exibidas no mapa e nos painéis sejam consistentes e estáveis mesmo diante de variações ou erros nos dados. Nas fases evolutivas seguintes, funcionalidades de exportação, múltiplos datasets e insights (RF06–RF11) passam a se apoiar nos RNFs de segurança, autenticação e observabilidade (RNF-SEC-01, RNF-SEC-02, RNF-MAINT-01), garantindo controle de acesso, rastreabilidade e governança corporativa sobre o uso das informações. Dessa forma, cada requisito funcional possui suporte direto em requisitos não funcionais correspondentes, assegurando que a evolução do produto preserve simultaneamente valor analítico, segurança e confiabilidade operacional.
+Os requisitos funcionais e não funcionais estão intrinsecamente alinhados para garantir que cada capacidade analítica do sistema seja entregue com qualidade operacional, segurança e confiabilidade.
+
+As funcionalidades centrais da Fase 1 (ingestão, validação, processamento e visualização geoespacial (RF01–RF05)) dependem diretamente dos RNFs de dados, robustez e tolerância a falhas (RNF-DATA-01, RNF-ROB-01, RNF-REL-01), assegurando que as análises exibidas no mapa e nos painéis sejam consistentes e estáveis mesmo diante de variações ou erros nos dados.
+
+Nas fases evolutivas seguintes, funcionalidades de exportação, múltiplos datasets e insights (RF06–RF11) passam a se apoiar nos RNFs de segurança, autenticação e observabilidade (RNF-SEC-01, RNF-SEC-02, RNF-MAINT-01), garantindo controle de acesso, rastreabilidade e governança corporativa sobre o uso das informações. Dessa forma, cada requisito funcional possui suporte direto em requisitos não funcionais correspondentes, assegurando que a evolução do produto preserve simultaneamente valor analítico, segurança e confiabilidade operacional.
 
 ### RNF-SEC-01: Proteção de dados (contratual)
 
