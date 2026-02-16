@@ -5,7 +5,7 @@ description: Análise do potencial de retorno que a solução traz para a Eletro
 
 ## Introdução
 
-&emsp;A Eletromidia já coleta um volume massivo de dados sobre circulação e audiência nos seus pontos de mídia. O problema não é a falta de dados, mas sim a dificuldade de organizá-los e apresentá-los de forma que gerem valor real, tanto para as equipes internas quanto para os anunciantes. A solução propõe reestruturar esses dados em um dashboard acessível e visual, desbloqueando o potencial que já existe dentro da operação da empresa.
+&emsp;Este documento analisa os benefícios que a solução gera para três frentes: a Eletromidia como empresa (comercial, precificação e operação), os anunciantes que contratam seus espaços de mídia, e a infraestrutura técnica que sustenta o crescimento da plataforma.
 
 ## Retorno para a Eletromidia
 
@@ -17,15 +17,15 @@ description: Análise do potencial de retorno que a solução traz para a Eletro
 
 ### Retenção e fidelização de clientes
 
-&emsp;Anunciantes que conseguem enxergar o retorno de suas campanhas tendem a manter e aumentar seus investimentos. As análises geradas por uma plataforma de BI em tempo real permitem que o cliente acompanhe as métricas de impressões e alcance de sua campanha, gerando transparência e confiança na relação comercial.
+&emsp;Anunciantes que conseguem enxergar o retorno de suas campanhas tendem a manter e aumentar seus investimentos. As análises geradas pela plataforma de BI (Looker) e pelo mapa hexbin permitem que o cliente acompanhe as métricas de impressões e alcance de sua campanha, gerando transparência e confiança na relação comercial.
 
 ### Otimização do inventário de mídia
 
-&emsp;Com as possibilidades infinitas de relações entre os dados, apresentações como fluxo segmentados por horário e perfil demográfico permitem que a Eletromidia precifique seus espaços de forma mais inteligente. Pontos com maior concentração de públicos específicos (ex.: jovens classe A em horário noturno) podem ser oferecidos com preços diferenciados para campanhas que buscam exatamente esse segmento.
+&emsp;Com as diversas combinações possíveis entre os dados, apresentações como fluxo segmentados por horário e perfil demográfico permitem que a Eletromidia precifique seus espaços de forma mais inteligente. Pontos com maior concentração de públicos específicos (ex.: jovens classe A em horário noturno) podem ser oferecidos com preços diferenciados para campanhas que buscam exatamente esse segmento.
 
 ### Redução do tempo de negociação
 
-&emsp;Ao reorganizar os dados já existentes em visualizações claras e filtráveis, o ciclo de venda é reduzido. Em vez de múltiplas reuniões para convencer o cliente do valor de determinado ponto, a equipe comercial pode apresentar o dashboard com filtros por região, gênero, faixa etária e classe social, agilizando a tomada de decisão.
+&emsp;Ao reorganizar os dados já existentes em visualizações claras e filtráveis, o ciclo de venda é reduzido. Em vez de múltiplas reuniões para convencer o cliente do valor de determinado ponto, a equipe comercial pode apresentar os dashboards de BI e o mapa hexbin com filtros por região, gênero, faixa etária e classe social, agilizando a tomada de decisão.
 
 ## Retorno para os anunciantes (clientes da Eletromidia)
 
@@ -41,9 +41,13 @@ description: Análise do potencial de retorno que a solução traz para a Eletro
 
 ### Maior retorno sobre investimento (ROI)
 
-&emsp;Com a capacidade de escolher pontos de mídia alinhados ao público-alvo da campanha, anunciantes reduzem desperdício de investimento e aumentam a taxa de conversão.
+&emsp;Com a capacidade de escolher pontos de mídia alinhados ao público-alvo da campanha, anunciantes reduzem desperdício de investimento e aumentam a taxa de conversão. Por exemplo, em vez de contratar painéis espalhados por toda a cidade, um anunciante que busca jovens classe A pode usar os filtros demográficos e o mapa hexbin para identificar exatamente quais regiões e horários concentram esse público, direcionando a verba de forma precisa.
+
+&emsp;Além disso, a possibilidade de acompanhar métricas de impressões e alcance ao longo da campanha permite ajustes em tempo real, realocando investimento de pontos com baixo retorno para pontos com maior potencial.
 
 ## Retorno técnico e operacional
+
+&emsp;Os detalhes técnicos dos componentes mencionados abaixo estão descritos na [Arquitetura](/docs/sprint-1/arquitetura).
 
 ### Escalabilidade
 
@@ -55,7 +59,11 @@ description: Análise do potencial de retorno que a solução traz para a Eletro
 
 ### Dados em tempo real
 
-&emsp;A combinação de Key-Value Store com WebSocket permite que o dashboard exiba dados atualizados em tempo real, sem necessidade de atualização manual da página. Isso é especialmente relevante para acompanhamento de campanhas ativas.
+&emsp;A combinação de Key-Value Store com WebSocket permite que a interface exiba dados atualizados em tempo real, sem necessidade de atualização manual da página. Isso é especialmente relevante para acompanhamento de campanhas ativas.
+
+### Ingestão de novas bases de dados
+
+&emsp;O sistema permite o upload de arquivos CSV com novos dados de fluxo, que passam pelo pipeline de ETL e ficam disponíveis para análise. Isso possibilita atualizar a base com novos períodos, incluir dados de outras cidades ou substituir datasets antigos. Para Carlos (administrador da plataforma), esse fluxo reduz o trabalho manual de validação, já que o sistema verifica automaticamente a estrutura e consistência dos dados antes de disponibilizá-los.
 
 ## Conclusão
 
