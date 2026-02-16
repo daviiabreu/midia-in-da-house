@@ -9,4 +9,5 @@ include:
   - local: ".gitlab/ci/actions-rules.yml"
   - local: ".gitlab/ci/branch-rules.yml"
   - local: ".gitlab/ci/docs.yml"
+  - local: ".gitlab/ci/release.yml"
   # more component pipelines
