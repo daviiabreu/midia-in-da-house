@@ -15,7 +15,7 @@ com mapas, filtros e análises, mas também confiável, seguro e utilizável por
 
 ### Escopo da Sprint 1
 Nesta fase, o sistema foca no núcleo analítico da solução: ingestão de dados de fluxo de pessoas, processamento e visualização geoespacial
-interativa com filtros e agregações. Funcionalidades de governança, gestão de usuários, exportação avançada, auditoria e observabilidade
+interativa com filtros e agregações, além de relações personalizáveis entre os dados. Funcionalidades de governança, gestão de usuários, exportação avançada, auditoria e observabilidade
 completa são previstas como evolução arquitetural em fases posteriores.
 
 Assim, os requisitos definidos nesta seção representam o escopo completo do produto, sendo parcialmente implementados na arquitetura atual
@@ -63,8 +63,7 @@ esquema e colunas obrigatórias antes de disponibilizar os dados para visualiza�
 
 **CA / Teste:**
 
-* Ao abrir o mapa, pontos aparecem na área inicial; ao dar zoom, clusters se expandem.
-* Permite alternar entre visualização de pontos, heatmap e hexbin.
+* Ao abrir o mapa, pontos aparecem no mapa em formato hexbin, ao dar zoom, clusters se expandem.
 * Cada hexbin/cluster informa soma de `uniques` e lista dos `location_id`s contidos.
 
 ---
@@ -82,16 +81,18 @@ esquema e colunas obrigatórias antes de disponibilizar os dados para visualiza�
 
 ---
 
-### RF04 - Filtro espacial (distância de um ponto)
+### RF04 - Comparação de filtros
 
-**Descrição:** Filtrar por raio (ex.: 1 km) a partir de um ponto (selecionado no mapa ou digitado lat/lon).
+**Descrição:** Permitir comparar visualizações geoespaciais agregadas (hexbin) entre diferentes filtros ou segmentos (ex.: classe social, faixa etária, gênero ou períodos distintos), facilitando a análise comparativa de distribuição de público.
 
 **Prioridade:** SHOULD (Fase 1)
 
 **CA / Teste:**
 
-* Ao escolher um ponto e raio de 1 km, as visualizações mostram apenas locais dentro do raio e o total de `uniques` correspondente.
-* Indicador visual do círculo no mapa.
+* Usuário seleciona dois filtros ou segmentos distintos (ex.: masculino vs. feminino) e o sistema exibe mapas hexbin comparáveis.
+* A interface permite alternar entre filtros ou visualizar comparação lado a lado.
+* Cada visualização mantém agregação consistente de uniques para o segmento selecionado.
+* Diferenças espaciais entre segmentos são visualmente identificáveis no mapa.
 
 ---
 
@@ -212,7 +213,7 @@ esquema e colunas obrigatórias antes de disponibilizar os dados para visualiza�
 
 ## 2. Requisitos Não-Funcionais (RNF)
 
-Agrupados por categoria.
+Os requisitos funcionais e não funcionais estão intrinsecamente alinhados para garantir que cada capacidade analítica do sistema seja entregue com qualidade operacional, segurança e confiabilidade. As funcionalidades centrais da Fase 1 (ingestão, validação, processamento e visualização geoespacial (RF01–RF05)) dependem diretamente dos RNFs de dados, robustez e tolerância a falhas (RNF-DATA-01, RNF-ROB-01, RNF-REL-01), assegurando que as análises exibidas no mapa e nos painéis sejam consistentes e estáveis mesmo diante de variações ou erros nos dados. Nas fases evolutivas seguintes, funcionalidades de exportação, múltiplos datasets e insights (RF06–RF11) passam a se apoiar nos RNFs de segurança, autenticação e observabilidade (RNF-SEC-01, RNF-SEC-02, RNF-MAINT-01), garantindo controle de acesso, rastreabilidade e governança corporativa sobre o uso das informações. Dessa forma, cada requisito funcional possui suporte direto em requisitos não funcionais correspondentes, assegurando que a evolução do produto preserve simultaneamente valor analítico, segurança e confiabilidade operacional.
 
 ### RNF-SEC-01: Proteção de dados (contratual)
 
