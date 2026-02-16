@@ -38,20 +38,22 @@ flowchart TD
 
 A arquitetura agnóstica descreve o fluxo de dados sem se prender a nenhuma tecnologia ou provedor. O sistema funciona assim:
 
-1. **Entrada de dados:** A **API Telemetria** recebe os dados brutos de fluxo de pessoas. Ela se comunica com a **API Producer**, que é responsável por transformar esses dados em eventos e publicá-los.
+1. **Entrada de dados:** O sistema recebe dados de duas formas:
+   - **Via API:** A API Telemetria recebe dados brutos de fluxo de pessoas em tempo real. Ela se comunica com a API Producer, que transforma esses dados em eventos e os publica.
+   - **Via upload de arquivo:** O usuário pode fazer upload de arquivos (como CSVs da Claro Geodata) diretamente pela interface. Esses arquivos são enviados para o Object Storage Bucket e processados pelo pipeline de ETL, que valida, transforma e carrega os dados no Data Warehouse. Isso permite atualizar a base de dados com novos períodos ou incluir dados de outras cidades.
 
-2. **Fila de mensagens:** Os eventos são enviados para um **sistema de mensageria (Pub/Sub)**. Esse componente funciona como uma fila: ele recebe os eventos e os distribui para quem precisa consumi-los. Isso desacopla quem produz os dados de quem os processa.
+2. **Fila de mensagens:** Os eventos vindos da API são enviados para um sistema de mensageria (Pub/Sub). Esse componente funciona como uma fila: ele recebe os eventos e os distribui para quem precisa consumi-los. Isso desacopla quem produz os dados de quem os processa.
 
-3. **Processamento e armazenamento:** Três **API Writers** consomem os eventos da fila, cada uma com uma responsabilidade diferente:
-   - Uma escreve em um **Key-Value Store** (banco de dados rápido para consultas em tempo real)
-   - Outra escreve em um **Data Warehouse** (banco otimizado para análises históricas e relatórios)
-   - A terceira escreve em um **Object Storage Bucket** (armazenamento de arquivos para dados brutos)
+3. **Processamento e armazenamento:** Três API Writers consomem os eventos da fila, cada uma com uma responsabilidade diferente:
+   - Uma escreve em um Key-Value Store (banco de dados rápido para consultas em tempo real)
+   - Outra escreve em um Data Warehouse (banco otimizado para análises históricas e relatórios)
+   - A terceira escreve em um Object Storage Bucket (armazenamento de arquivos para dados brutos)
 
 4. **Servindo os dados para o usuário:** Existem dois caminhos para a interface consumir os dados:
-   - **Tempo real:** O **Servidor WebSocket (WS)** lê do Key-Value Store e envia atualizações para a interface em tempo real, sem que o usuário precise recarregar a página.
-   - **Dados históricos:** A **BFF (Backend for Frontend) API** consulta o Data Warehouse e o Object Storage para montar as respostas que a interface precisa para gráficos, filtros e mapas.
+   - **Tempo real:** O Servidor WebSocket (WS) lê do Key-Value Store e envia atualizações para a interface em tempo real, sem que o usuário precise recarregar a página.
+   - **Dados históricos:** A BFF (Backend for Frontend) API consulta o Data Warehouse e o Object Storage para montar as respostas que a interface precisa para gráficos, filtros e mapas. Isso inclui tanto os dados vindos da API quanto os dados importados via upload de arquivo.
 
-5. **Interface:** A camada de **UI (Interface)** é a aplicação web que o usuário final acessa. Ela consome dados tanto do WebSocket (tempo real) quanto da BFF API (dados históricos).
+5. **Interface:** A camada de UI (Interface) é a aplicação web que o usuário final acessa. Ela consome dados tanto do WebSocket (tempo real) quanto da BFF API (dados históricos), e também é onde o usuário faz o upload de novos arquivos.
 
 ## Arquitetura GCP
 
@@ -61,33 +63,34 @@ A arquitetura GCP traduz cada componente da versão agnóstica para serviços re
 
 ### CI/CD e Deploy
 
-No topo do diagrama, o **GitLab CI/CD** cuida da integração e entrega contínua. Quando um desenvolvedor faz push do código, o pipeline roda automaticamente: constrói a imagem da aplicação, armazena no **Container Registry** e faz o deploy nos serviços de backend.
+No topo do diagrama, o GitLab CI/CD cuida da integração e entrega contínua. Quando um desenvolvedor faz push do código, o pipeline roda automaticamente: constrói a imagem da aplicação, armazena no Container Registry e faz o deploy nos serviços de backend.
 
 ### Rede Pública e Frontend
 
 O caminho do usuário até a aplicação passa por:
 
-- **Cloud CDN** e **Cloud Storage** servem os arquivos estáticos da interface (HTML, CSS, JS)
-- **API Gateway** gerencia as chamadas de API, controlando autenticação e limites de uso
-- **Cloud Load Balancing** distribui as requisições entre as instâncias do backend, garantindo que o sistema aguente picos de acesso
+- Cloud CDN e Cloud Storage servem os arquivos estáticos da interface (HTML, CSS, JS)
+- API Gateway gerencia as chamadas de API, controlando autenticação e limites de uso
+- Cloud Load Balancing distribui as requisições entre as instâncias do backend, garantindo que o sistema aguente picos de acesso
 
 ### Backend - Fluxo em Tempo Real
 
 Esse caminho lida com dados que precisam chegar rápido ao usuário:
 
-- A **Telemetry API** envia dados para o **Compute Engine (Data Source)**, que está conectado à internet pública via **Cloud NAT**
-- Os dados passam pelo **Managed Service for Apache Kafka**, que funciona como a fila de mensagens
-- Um **Compute Engine (Memorystore Writer)** consome os eventos do Kafka e escreve no **Memorystore**, o banco de dados em memória do GCP
-- O **Cloud Run (WebSocket Service)** lê do Memorystore e envia as atualizações em tempo real para a interface
+- A Telemetry API envia dados para o Compute Engine (Data Source), que está conectado à internet pública via Cloud NAT
+- Os dados passam pelo Managed Service for Apache Kafka, que funciona como a fila de mensagens
+- Um Compute Engine (Memorystore Writer) consome os eventos do Kafka e escreve no Memorystore, o banco de dados em memória do GCP
+- O Cloud Run (WebSocket Service) lê do Memorystore e envia as atualizações em tempo real para a interface
 
-### Backend - Fluxo Histórico
+### Backend - Fluxo Histórico e Upload de Arquivos
 
-Esse caminho processa e armazena dados para consultas e análises:
+Esse caminho processa e armazena dados para consultas e análises. Ele recebe dados de duas origens: os eventos do Kafka (dados da API) e arquivos enviados pelo usuário (como CSVs).
 
-- O **Dataflow** consome eventos do Kafka e faz o processamento ETL (extração, transformação e carga dos dados)
-- Os dados processados vão para o **Cloud Storage (Historical Data)** e para o **BigQuery**, o data warehouse do GCP
-- O **Cloud Run (API for Data History)** consulta o Cloud Storage para servir dados históricos à interface
-- O **BigQuery** alimenta o **Looker**, a plataforma de BI (Business Intelligence) do GCP, que permite análises quase em tempo real
+- O Dataflow faz o processamento ETL (extração, transformação e carga dos dados), tanto dos eventos do Kafka quanto dos arquivos que o usuário faz upload pela interface
+- Os arquivos enviados pelo usuário são armazenados no Cloud Storage (Historical Data) e processados pelo mesmo pipeline de ETL
+- Os dados processados vão para o BigQuery, o data warehouse do GCP, onde ficam disponíveis para consultas e análises, independente de terem vindo da API ou de um upload
+- O Cloud Run (API for Data History) consulta o Cloud Storage e o BigQuery para servir dados históricos à interface
+- O BigQuery alimenta o Looker, a plataforma de BI (Business Intelligence) do GCP, que permite análises quase em tempo real
 
 ### Resumo dos Serviços
 
