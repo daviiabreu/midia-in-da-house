@@ -105,6 +105,16 @@ Esse caminho processa e armazena dados para consultas e análises:
 | BI/Visualização             | Looker                              | Dashboards e análises   |
 | Interface (UI)              | Cloud CDN + Cloud Storage           | Frontend estático       |
 
----
+## Sobre a versão atual
 
-A arquitetura sustenta os dois principais usos da aplicação: a visualização em tempo real (via WebSocket) e a análise de dados históricos (via BFF API e BigQuery). Esses dois fluxos alimentam a interface com mapa hexbin, filtros e gráficos detalhada na seção de [Interface](/docs/sprint-1/interface). Os requisitos funcionais e não funcionais que guiaram essas decisões, como importação de CSV, filtros por distância e controle de acesso, estão em [Requisitos](/docs/sprint-1/requisitos). O contexto de negócio e o valor que essa estrutura gera para a Eletromidia e seus clientes está em [Potencial de Retorno](/docs/sprint-1/potencial-de-retorno).
+Esta arquitetura representa o melhor desenho que a equipe conseguiu elaborar com as informações disponíveis até o momento. Ela serve como ponto de partida para o desenvolvimento: um plano que organiza os componentes, define responsabilidades e orienta a implementação nas próximas sprints.
+
+Dito isso, ela não é fixa. Conforme o projeto avança, ajustes vão acontecer. Os motivos mais prováveis para mudanças são:
+
+- **Requisitos evoluindo:** Conforme o entendimento do problema melhora e o parceiro valida as entregas, novos requisitos podem surgir ou os atuais podem mudar.
+- **Viabilidade técnica:** Algumas decisões podem se mostrar complexas demais para o tempo e os recursos disponíveis da equipe. Nesses casos, simplificações serão feitas sem comprometer o objetivo principal.
+- **Feedback do parceiro:** Validações com a Eletromidia podem redirecionar prioridades ou mudar o escopo de determinados componentes.
+
+Essas mudanças serão feitas de forma planejada e documentadas nas sprints seguintes, mantendo coerência com os [Requisitos](/docs/sprint-1/requisitos) e com o [Planejamento do Projeto](/docs/sprint-1/planejamento-projeto).
+
+Dessa forma, a arquitetura sustenta os dois principais usos da aplicação: a visualização em tempo real (via WebSocket) e a análise de dados históricos (via BFF API e BigQuery). Esses dois fluxos alimentam a interface com mapa hexbin, filtros e gráficos detalhada na seção de [Interface](/docs/sprint-1/interface). Os requisitos funcionais e não funcionais que guiaram essas decisões, como importação de CSV, filtros por distância e controle de acesso, estão em [Requisitos](/docs/sprint-1/requisitos). O contexto de negócio e o valor que essa estrutura gera para a Eletromidia e seus clientes está em [Potencial de Retorno](/docs/sprint-1/potencial-de-retorno).
