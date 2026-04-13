@@ -139,6 +139,14 @@ Após a inicialização, o frontend fica disponível em `http://localhost:5173` 
 
 ### 0.5.0 - Sprint 5
 
+- Autenticação OAuth integrada ao frontend com proxy Firebase, políticas CORS e Ingress NGINX.
+- BigQuery Writer migrado para Storage Write API com inserções paralelas e codificação proto.
+- AI Agent com prompts aprimorados, suporte a provedor Anthropic, correção de geocoding e deploy K8s com _hardening_.
+- Frontend com textarea de chat auto-expansível, melhorias de acessibilidade, botão de logout e integração de funcionalidades de IA.
+- Kubernetes: ingress de monitoramento, infraestrutura de testes de carga e ajuste de CPU/RAM dos pods.
+- Testes unitários para o agente (campanhas, sumarização) e BigQuery Writer (codificação proto, conversão de linhas).
+- Documentação da Sprint 5 (manual do usuário, prova de conceito, processo de desenvolvimento, deploy, README).
+
 ### 0.4.0 - Sprint 4
 
 - Pipeline CI/CD e observabilidade com Prometheus em todos os serviços.
